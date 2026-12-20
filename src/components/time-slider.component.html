@@ -5,6 +5,7 @@
   </div>
   }
 
-  <input type="range" class="time-slider" min="0" [max]="solarService.totalDays()" step="1"
+  <input type="range" class="time-slider" aria-label="Simulation timeline"
+    min="0" [max]="solarService.totalDays()" step="1"
     [value]="solarService.daysElapsed()" (input)="onTimeSliderChange($event)" />
 </div>

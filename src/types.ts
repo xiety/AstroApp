@@ -1,4 +1,7 @@
 export const MS_PER_DAY = 86400000;
+export const SUN_NAME = 'Sun';
+export const BODY_RADIUS_PX = 20;
+export const MIN_BODY_RADIUS_PX = 3;
 
 export const RENDER_COLORS = {
   textMuted: '#a1a1aa',
@@ -7,6 +10,11 @@ export const RENDER_COLORS = {
   retrograde: '#ef4444',
   trailOpacity: 0.5
 };
+
+export interface Point2D {
+  x: number;
+  y: number;
+}
 
 export interface BodyDef {
   name: string;
@@ -21,7 +29,7 @@ export interface PlanetViz {
   x: number;
   y: number;
   isRetrograde: boolean;
-  trailPath: string | null;
+  trailPoints: Point2D[] | null;
 }
 
 export interface OrbitViz {

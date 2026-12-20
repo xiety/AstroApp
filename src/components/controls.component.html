@@ -1,13 +1,15 @@
 <div class="controls-panel">
 
   <div class="transport-row">
-    <button class="play-btn" (click)="solarService.togglePlay()" [title]="solarService.isPlaying() ? 'Pause' : 'Play'">
+    <button type="button" class="play-btn" (click)="solarService.togglePlay()"
+      [title]="solarService.isPlaying() ? 'Pause' : 'Play'"
+      [attr.aria-label]="solarService.isPlaying() ? 'Pause simulation' : 'Play simulation'">
       @if (solarService.isPlaying()) {
-      <svg class="play-icon" viewBox="0 0 24 24">
+      <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
       </svg>
       } @else {
-      <svg class="play-icon" viewBox="0 0 24 24">
+      <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8 5v14l11-7z" />
       </svg>
       }
@@ -17,7 +19,9 @@
       <span class="speed-label">SPEED</span>
       <div class="speed-btn-row">
         @for (opt of SPEED_OPTIONS; track opt) {
-        <button class="speed-btn" [class.active]="solarService.simulationSpeed() === opt" (click)="setSpeed(opt)">
+        <button type="button" class="speed-btn" [class.active]="solarService.simulationSpeed() === opt"
+          [attr.aria-pressed]="solarService.simulationSpeed() === opt"
+          (click)="solarService.setSpeed(opt)">
           {{ opt }}x
         </button>
         }
@@ -26,16 +30,16 @@
   </div>
 
   <div class="dates-row">
-    <app-date-input class="timeline-date-input start-input" [date]="solarService.startDate()"
-      (dateChange)="onStartDateChange($event)" />
+    <app-date-input class="timeline-date-input start-input" ariaLabel="Start date" [date]="solarService.startDate()"
+      (dateChange)="solarService.setStartDate($event)" />
 
     <div class="current-date-group">
-      <app-date-input class="timeline-date-input current-input" [date]="solarService.currentDate()"
-        (dateChange)="onCurrentDateChange($event)" />
+      <app-date-input class="timeline-date-input current-input" ariaLabel="Current date" [date]="solarService.currentDate()"
+        (dateChange)="solarService.setCurrentDate($event)" />
     </div>
 
-    <app-date-input class="timeline-date-input end-input" [date]="solarService.endDate()"
-      (dateChange)="onEndDateChange($event)" />
+    <app-date-input class="timeline-date-input end-input" ariaLabel="End date" [date]="solarService.endDate()"
+      (dateChange)="solarService.setEndDate($event)" />
   </div>
 
   <app-time-slider />

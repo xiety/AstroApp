@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { SolarSystemComponent } from './components/solar-system.component';
 import { SidebarComponent } from './components/sidebar.component';
 import { ControlsComponent } from './components/controls.component';
@@ -8,8 +8,7 @@ import { UiService } from './services/ui.service';
   selector: 'app-root',
   imports: [SolarSystemComponent, SidebarComponent, ControlsComponent],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css',
-  encapsulation: ViewEncapsulation.None
+  styleUrl: './app.component.css'
 })
 export class AppComponent {
   protected readonly uiService = inject(UiService);

@@ -7,6 +7,7 @@ import { Component, input, output, signal, effect } from '@angular/core';
 })
 export class DateInputComponent {
   readonly date = input.required<Date>();
+  readonly ariaLabel = input<string>('Date');
   readonly dateChange = output<Date>();
 
   readonly displayValue = signal('');
@@ -28,19 +29,19 @@ export class DateInputComponent {
     this.displayValue.set(inputEl.value);
   }
 
+  onEnter(event: Event) {
+    (event.target as HTMLInputElement).blur();
+  }
+
   onBlur() {
     this.isEditing = false;
     const val = this.displayValue();
     const parsed = this.parse(val);
 
-    if (parsed) {
-      if (parsed.getTime() !== this.date().getTime()) {
-        this.dateChange.emit(parsed);
-      }
-      this.displayValue.set(this.format(parsed));
-    } else {
-      this.displayValue.set(this.format(this.date()));
+    if (parsed && parsed.getTime() !== this.date().getTime()) {
+      this.dateChange.emit(parsed);
     }
+    this.displayValue.set(this.format(this.date()));
   }
 
   private format(d: Date): string {
@@ -58,16 +59,16 @@ export class DateInputComponent {
 
     if (!match) return null;
 
-    const y = parseInt(match[1], 10);
-    const m = match[2] ? parseInt(match[2], 10) : 1;
-    const d = match[3] ? parseInt(match[3], 10) : 1;
+    const y = Number.parseInt(match[1], 10);
+    const m = match[2] ? Number.parseInt(match[2], 10) : 1;
+    const d = match[3] ? Number.parseInt(match[3], 10) : 1;
 
     if (m < 1 || m > 12) return null;
     if (d < 1 || d > 31) return null;
 
     const date = new Date(Date.UTC(y, m - 1, d));
 
-    if (isNaN(date.getTime())) return null;
+    if (Number.isNaN(date.getTime())) return null;
     if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) {
       return null;
     }

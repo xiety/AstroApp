@@ -42,7 +42,7 @@ export class StarBackgroundRenderer {
 
   private updateTiles() {
     const dpr = window.devicePixelRatio || 1;
-    const targetSize = this.TILE_SIZE * dpr;
+    const targetSize = Math.round(this.TILE_SIZE * dpr);
 
     this.layersCache.forEach(layer => {
       if (layer.canvas.width !== targetSize || layer.canvas.height !== targetSize) {
@@ -60,9 +60,9 @@ export class StarBackgroundRenderer {
     zoom: d3.ZoomTransform
   ) {
     const dpr = window.devicePixelRatio || 1;
-    const physicalTileSize = this.TILE_SIZE * dpr;
 
     for (const layer of this.layersCache) {
+      const physicalTileSize = layer.canvas.width;
       const parallaxFactor = layer.data.speed;
 
       const globalOffsetX = zoom.x * parallaxFactor * dpr;

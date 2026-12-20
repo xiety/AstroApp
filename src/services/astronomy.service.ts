@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 import * as Astronomy from 'astronomy-engine';
-import { BodyDef, PlanetViz, OrbitViz, SolarSystemState, MS_PER_DAY } from '../types';
+import { BodyDef, PlanetViz, OrbitViz, Point2D, SolarSystemState, MS_PER_DAY, SUN_NAME, BODY_RADIUS_PX } from '../types';
 
 interface Vector3 {
   x: number;
@@ -30,16 +30,16 @@ export class AstronomyService {
   private readonly SCHEMATIC_GAP = 65;
 
   readonly bodies: BodyDef[] = [
-    { name: 'Sun', color: '#FDB813', radiusPx: 20 },
-    { name: 'Mercury', color: '#A5A5A5', radiusPx: 20 },
-    { name: 'Venus', color: '#E3BB76', radiusPx: 20 },
-    { name: 'Earth', color: '#4F4CB0', radiusPx: 20 },
-    { name: 'Mars', color: '#E27B58', radiusPx: 20 },
-    { name: 'Jupiter', color: '#C88B3A', radiusPx: 20 },
-    { name: 'Saturn', color: '#C5AB6E', radiusPx: 20 },
-    { name: 'Uranus', color: '#93B8BE', radiusPx: 20 },
-    { name: 'Neptune', color: '#5B6BF3', radiusPx: 20 },
-    { name: 'Pluto', color: '#E0C8A0', radiusPx: 20 },
+    { name: SUN_NAME, color: '#FDB813', radiusPx: BODY_RADIUS_PX },
+    { name: 'Mercury', color: '#A5A5A5', radiusPx: BODY_RADIUS_PX },
+    { name: 'Venus', color: '#E3BB76', radiusPx: BODY_RADIUS_PX },
+    { name: 'Earth', color: '#4F4CB0', radiusPx: BODY_RADIUS_PX },
+    { name: 'Mars', color: '#E27B58', radiusPx: BODY_RADIUS_PX },
+    { name: 'Jupiter', color: '#C88B3A', radiusPx: BODY_RADIUS_PX },
+    { name: 'Saturn', color: '#C5AB6E', radiusPx: BODY_RADIUS_PX },
+    { name: 'Uranus', color: '#93B8BE', radiusPx: BODY_RADIUS_PX },
+    { name: 'Neptune', color: '#5B6BF3', radiusPx: BODY_RADIUS_PX },
+    { name: 'Pluto', color: '#E0C8A0', radiusPx: BODY_RADIUS_PX },
   ];
 
   readonly availableBodies = this.bodies.map(b => b.name);
@@ -72,7 +72,8 @@ export class AstronomyService {
     for (let i = 0; i < this.bodies.length; i++) {
       const def = this.bodies[i];
 
-      let x = 0, y = 0;
+      let x: number;
+      let y: number;
 
       if (isHeliocentricView) {
         const sPos = this.getSchematicPos(now, i);
@@ -90,9 +91,9 @@ export class AstronomyService {
 
       const isRetrograde = this.isRetrograde(i, focusIndex, now, prev);
 
-      let trailPath: string | null = null;
+      let trailPoints: Point2D[] | null = null;
       if (showTrails && i !== focusIndex) {
-        trailPath = this.computeTrail(
+        trailPoints = this.computeTrail(
           date, i, focusIndex,
           isHeliocentricView,
           alignEcliptic,
@@ -108,7 +109,7 @@ export class AstronomyService {
         x: x,
         y: -y,
         isRetrograde,
-        trailPath
+        trailPoints
       });
     }
 
@@ -155,12 +156,12 @@ export class AstronomyService {
     alignEcliptic: boolean,
     vB: Vector3,
     vF: Vector3
-  ): { x: number, y: number; } {
-    let pBx = vB.x;
-    let pBy = alignEcliptic ? vB.y * this.COS_OBL + vB.z * this.SIN_OBL : vB.y;
+  ): Point2D {
+    const pBx = vB.x;
+    const pBy = alignEcliptic ? vB.y * this.COS_OBL + vB.z * this.SIN_OBL : vB.y;
 
-    let pFx = vF.x;
-    let pFy = alignEcliptic ? vF.y * this.COS_OBL + vF.z * this.SIN_OBL : vF.y;
+    const pFx = vF.x;
+    const pFy = alignEcliptic ? vF.y * this.COS_OBL + vF.z * this.SIN_OBL : vF.y;
 
     if (isHelio) {
       const rB = this.getSchematicRadius(bodyIndex);
@@ -187,11 +188,10 @@ export class AstronomyService {
     startX: number,
     startY: number,
     nowSnap: SimulationSnapshot
-  ): string {
-    const points: string[] = [];
-    points.push(`${startX},${startY}`);
+  ): Point2D[] {
+    const points: Point2D[] = [{ x: startX, y: startY }];
 
-    let v_avg = 0.01;
+    let v_avg: number;
     const periodB = this.getOrbitalPeriodDays(bodyIndex, nowSnap) || 365.25;
 
     if (isHelio) {
@@ -206,7 +206,9 @@ export class AstronomyService {
       const omegaB = (2 * Math.PI) / periodB;
       const omegaF = (2 * Math.PI) / periodF;
 
-      const omega_avg = omegaB + omegaF * (Math.min(rB, rF) / Math.max(rB, rF));
+      const maxDist = Math.max(rB, rF);
+      const ratio = maxDist > 0 ? Math.min(rB, rF) / maxDist : 0;
+      const omega_avg = omegaB + omegaF * ratio;
       const R = this.getMappedRingRadius(bodyIndex, focusIndex);
       v_avg = R * omega_avg;
     }
@@ -214,20 +216,17 @@ export class AstronomyService {
     if (v_avg < 0.001) v_avg = 0.001;
 
     const targetTrailLength = 100;
-    let trailDays = targetTrailLength / v_avg;
-
-    if (trailDays > periodB / 8) {
-      trailDays = periodB / 8;
-    }
+    const trailDays = Math.min(targetTrailLength / v_avg, periodB / 8);
 
     const maxSteps = 15;
     const dtDays = trailDays / maxSteps;
 
     const bodyName = this.bodies[bodyIndex].name as Astronomy.Body;
     const focusName = this.bodies[focusIndex].name as Astronomy.Body;
+    const startTimeMs = startDate.getTime();
 
     for (let s = 1; s <= maxSteps; s++) {
-      const tDate = new Date(startDate.getTime() - (s * dtDays * MS_PER_DAY));
+      const tDate = new Date(startTimeMs - (s * dtDays * MS_PER_DAY));
       const atTime = Astronomy.MakeTime(tDate);
 
       let vB: Vector3 = { x: 0, y: 0, z: 0 };
@@ -243,10 +242,10 @@ export class AstronomyService {
       }
 
       const pos = this.getScreenPosFromVectors(bodyIndex, focusIndex, isHelio, alignEcliptic, vB, vF);
-      points.push(`${pos.x},${-pos.y}`);
+      points.push({ x: pos.x, y: -pos.y });
     }
 
-    return points.join(' ');
+    return points;
   }
 
   private getSnapshot(
@@ -257,13 +256,13 @@ export class AstronomyService {
     const atTime = Astronomy.MakeTime(date);
 
     const rawVectors: Vector3[] = this.bodies.map(b => {
-      if (b.name === 'Sun') return { x: 0, y: 0, z: 0 };
+      if (b.name === SUN_NAME) return { x: 0, y: 0, z: 0 };
       const vec = Astronomy.HelioVector(b.name as Astronomy.Body, atTime);
       return { x: vec.x, y: vec.y, z: vec.z };
     });
 
     const positions: EclipticPos[] = rawVectors.map((vec, i) => {
-      let px = vec.x;
+      const px = vec.x;
       let py = vec.y;
 
       if (alignEcliptic) {

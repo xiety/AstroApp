@@ -1,2 +1,3 @@
-<input type="text" [value]="displayValue()" (input)="onInput($event)" (blur)="onBlur()"
-  (keydown.enter)="onBlur()" class="date-input" placeholder="yyyy-mm-dd" />
+<input type="text" [value]="displayValue()" [attr.aria-label]="ariaLabel()"
+  (input)="onInput($event)" (blur)="onBlur()"
+  (keydown.enter)="onEnter($event)" class="date-input" placeholder="yyyy-mm-dd" />

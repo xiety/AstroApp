@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 import * as d3 from 'd3';
-import { PlanetViz, RENDER_COLORS } from '../types';
+import { PlanetViz, RENDER_COLORS, SUN_NAME, MIN_BODY_RADIUS_PX } from '../types';
 import { drawCirclePath, getVisualScaleRadius } from './renderer-utils';
 
 @Service()
@@ -15,9 +15,9 @@ export class PlanetRenderer {
     const inverseScale = 1 / zoom.k;
 
     for (const body of planets) {
-      const drawRadius = getVisualScaleRadius(body.radius, zoom.k, 3);
+      const drawRadius = getVisualScaleRadius(body.radius, zoom.k, MIN_BODY_RADIUS_PX);
 
-      if (body.name === 'Sun') {
+      if (body.name === SUN_NAME) {
         this.drawSun(ctx, body.x, body.y, drawRadius, body.color);
       } else {
         this.drawPlanet(ctx, body.x, body.y, drawRadius, body.color);
@@ -45,7 +45,7 @@ export class PlanetRenderer {
       const dy = worldY - p.y;
       const dist = Math.hypot(dx, dy);
 
-      let effectiveHitRadius = getVisualScaleRadius(p.radius, k, 3);
+      let effectiveHitRadius = getVisualScaleRadius(p.radius, k, MIN_BODY_RADIUS_PX);
       effectiveHitRadius += (5 / k);
 
       if (dist <= effectiveHitRadius) {

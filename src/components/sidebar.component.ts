@@ -13,8 +13,4 @@ import { UiService } from '../services/ui.service';
 export class SidebarComponent {
   readonly solarService = inject(SolarSystemService);
   readonly uiService = inject(UiService);
-
-  onCenterClick(name: string) {
-    this.solarService.setCenter(name);
-  }
 }

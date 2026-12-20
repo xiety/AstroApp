@@ -6,7 +6,6 @@ import { OrbitRenderer } from '../renderers/orbit.renderer';
 import { TrailRenderer } from '../renderers/trail.renderer';
 import { PlanetRenderer } from '../renderers/planet.renderer';
 import { LabelRenderer } from '../renderers/label.renderer';
-import { SolarSystemState } from '../types';
 
 @Component({
   selector: 'app-solar-system',
@@ -29,6 +28,7 @@ export class SolarSystemComponent {
   readonly hoveredBody = signal<string | null>(null);
 
   readonly zoom = signal<d3.ZoomTransform>(d3.zoomIdentity);
+  private readonly canvasSize = signal({ width: 0, height: 0 });
 
   readonly cursorStyle = computed(() => {
     return this.hoveredBody() ? 'pointer' : 'default';
@@ -38,6 +38,7 @@ export class SolarSystemComponent {
   private d3Selection: d3.Selection<HTMLDivElement, unknown, null, undefined> | null = null;
 
   private animationFrameId: number | null = null;
+  private resizeObserver: ResizeObserver | null = null;
   private lastTime = 0;
 
   constructor() {
@@ -45,32 +46,20 @@ export class SolarSystemComponent {
       this.initZoomBehavior();
       this.handleResize();
       this.startLoop();
+
+      const wrapper = this.wrapperRef().nativeElement;
+      this.resizeObserver = new ResizeObserver(() => this.handleResize());
+      this.resizeObserver.observe(wrapper);
     });
 
     effect(() => {
-      this.solarService.state();
-      this.zoom();
-      this.hoveredBody();
-      this.solarService.showStars();
-      this.solarService.showOrbits();
-      this.solarService.showTrails();
-      this.solarService.showRetrograde();
-      this.solarService.showLabels();
-
-      this.draw();
-    });
-
-    effect((onCleanup) => {
-      const wrapper = this.wrapperRef().nativeElement;
-
-      const observer = new ResizeObserver(() => this.handleResize());
-      observer.observe(wrapper);
-
-      onCleanup(() => observer.disconnect());
+      this.renderCurrentScene();
     });
 
     this.destroyRef.onDestroy(() => {
       this.stopLoop();
+      this.resizeObserver?.disconnect();
+      this.d3Selection?.on('.zoom', null);
     });
   }
 
@@ -114,7 +103,7 @@ export class SolarSystemComponent {
   }
 
   private startLoop() {
-    if (this.animationFrameId) return;
+    if (this.animationFrameId !== null) return;
     this.lastTime = performance.now();
 
     const loop = (time: number) => {
@@ -130,7 +119,7 @@ export class SolarSystemComponent {
   }
 
   private stopLoop() {
-    if (this.animationFrameId) {
+    if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
@@ -157,27 +146,31 @@ export class SolarSystemComponent {
 
     const canvas = this.canvasRef().nativeElement;
     const dpr = window.devicePixelRatio || 1;
-    const targetW = width * dpr;
-    const targetH = height * dpr;
+    const targetW = Math.round(width * dpr);
+    const targetH = Math.round(height * dpr);
 
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
     }
 
+    const currentSize = this.canvasSize();
+    if (currentSize.width !== targetW || currentSize.height !== targetH) {
+      this.canvasSize.set({ width: targetW, height: targetH });
+    }
+
     this.starRenderer.resize();
     this.resetZoom(width, height);
-
-    this.draw();
+    this.renderCurrentScene();
   }
 
   private resetZoom(w: number, h: number) {
     if (!this.d3Selection || !this.d3ZoomBehavior) return;
 
-    const maxR = this.solarService.astronomyService.maxSchematicRadius;
+    const maxR = this.solarService.maxSchematicRadius;
     const sceneDiameter = maxR * 2.2;
 
-    const scale = Math.min(w / sceneDiameter, h / sceneDiameter);
+    const scale = Math.max(0.05, Math.min(50, Math.min(w / sceneDiameter, h / sceneDiameter)));
     const transform = d3.zoomIdentity
       .translate(w / 2, h / 2)
       .scale(scale);
@@ -185,49 +178,23 @@ export class SolarSystemComponent {
     this.d3Selection.call(this.d3ZoomBehavior.transform, transform);
   }
 
-  private draw() {
+  private renderCurrentScene() {
+    const size = this.canvasSize();
+    if (size.width === 0 || size.height === 0) return;
+
     const canvas = this.canvasRef().nativeElement;
-    const state = this.solarService.state();
-    const currentZoom = this.zoom();
-    const hover = this.hoveredBody();
-
-    const showStars = this.solarService.showStars();
-    const showOrbits = this.solarService.showOrbits();
-    const showTrails = this.solarService.showTrails();
-    const showRetrograde = this.solarService.showRetrograde();
-    const showLabels = this.solarService.showLabels();
-
-    this.renderScene(
-      canvas,
-      state,
-      currentZoom,
-      hover,
-      { showStars, showOrbits, showTrails, showRetrograde, showLabels }
-    );
-  }
-
-  private renderScene(
-    canvas: HTMLCanvasElement,
-    state: SolarSystemState,
-    zoom: d3.ZoomTransform,
-    hoveredBody: string | null,
-    options: {
-      showStars: boolean,
-      showOrbits: boolean,
-      showTrails: boolean,
-      showRetrograde: boolean,
-      showLabels: boolean,
-    }
-  ) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const state = this.solarService.state();
+    const zoom = this.zoom();
+    const hoveredBody = this.hoveredBody();
     const dpr = window.devicePixelRatio || 1;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (options.showStars) {
+    if (this.solarService.showStars()) {
       this.starRenderer.draw(ctx, canvas.width, canvas.height, zoom);
     }
 
@@ -235,11 +202,11 @@ export class SolarSystemComponent {
     ctx.translate(zoom.x, zoom.y);
     ctx.scale(zoom.k, zoom.k);
 
-    if (options.showOrbits) {
+    if (this.solarService.showOrbits()) {
       this.orbitRenderer.draw(ctx, state.orbits, zoom);
     }
 
-    if (options.showTrails) {
+    if (this.solarService.showTrails()) {
       this.trailRenderer.draw(ctx, state.planets, zoom);
     }
 
@@ -248,10 +215,10 @@ export class SolarSystemComponent {
       state.planets,
       zoom,
       hoveredBody,
-      options.showRetrograde
+      this.solarService.showRetrograde()
     );
 
-    if (options.showLabels) {
+    if (this.solarService.showLabels()) {
       this.labelRenderer.draw(
         ctx,
         state.planets,

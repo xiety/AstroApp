@@ -12,14 +12,8 @@ export class TrailRenderer {
     ctx.lineJoin = 'round';
 
     for (const body of planets) {
-      if (!body.trailPath) continue;
-
-      const points = body.trailPath.split(' ').map(p => {
-        const [x, y] = p.split(',').map(Number);
-        return { x, y };
-      });
-
-      if (points.length < 2) continue;
+      const points = body.trailPoints;
+      if (!points || points.length < 2) continue;
 
       ctx.strokeStyle = body.color;
       ctx.globalAlpha = RENDER_COLORS.trailOpacity;

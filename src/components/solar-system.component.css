@@ -12,6 +12,7 @@
   position: relative;
   overflow: hidden;
   cursor: grab;
+  touch-action: none;
 }
 
 .canvas-wrapper:active {

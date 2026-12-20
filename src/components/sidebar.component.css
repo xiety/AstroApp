@@ -1,14 +1,14 @@
 :host {
+  --sidebar-width: 230px;
   display: block;
   height: 100%;
   position: relative;
   z-index: 30;
-  width: 280px;
+  width: var(--sidebar-width);
   flex-shrink: 0;
   background: var(--bg-panel);
   border-right: 1px solid var(--border);
   overflow: hidden;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :host(.state-closed) {
@@ -16,17 +16,13 @@
   border-right: none;
 }
 
-:host(.state-open) {
-  width: 280px;
-}
-
 .sidebar-panel {
-  width: 280px;
+  width: var(--sidebar-width);
   height: 100%;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  padding: 1.5rem;
+  padding: 1.5rem 1.25rem;
   background: var(--bg-panel);
 }
 
@@ -101,6 +97,8 @@
   flex-direction: column;
   gap: 2rem;
   padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 
 .scroll-content::-webkit-scrollbar {
@@ -208,11 +206,10 @@
     left: 0;
     bottom: 0;
     width: 85vw;
-    max-width: 320px;
+    max-width: 270px;
     background: var(--bg-panel);
     border-right: 1px solid var(--border);
     transform: translateX(-100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: auto;
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
     z-index: 2;
@@ -222,12 +219,17 @@
     display: block;
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    border: none;
     background: rgba(0, 0, 0, 0.6);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease;
     z-index: 1;
     backdrop-filter: blur(2px);
+    cursor: pointer;
   }
 
   :host(.state-open) {

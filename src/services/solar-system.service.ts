@@ -4,21 +4,26 @@ import { MS_PER_DAY } from '../types';
 
 @Service()
 export class SolarSystemService {
-  readonly astronomyService = inject(AstronomyService);
+  private readonly astronomyService = inject(AstronomyService);
 
   private readonly DAYS_PER_YEAR = 365.25;
   private readonly REALTIME_MS_PER_YEAR = 3000;
 
   readonly availableBodies = this.astronomyService.availableBodies;
+  readonly maxSchematicRadius = this.astronomyService.maxSchematicRadius;
 
   private readonly INITIAL_START_DATE = new Date(Date.UTC(1970, 0, 1));
+  private readonly INITIAL_END_DATE = (() => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  })();
 
   readonly startDate = signal<Date>(this.INITIAL_START_DATE);
-  readonly endDate = signal<Date>(new Date());
+  readonly endDate = signal<Date>(this.INITIAL_END_DATE);
 
   readonly currentDate = signal<Date>(new Date(this.INITIAL_START_DATE.getTime()));
 
-  readonly selectedCenter = signal<string>('Sun');
+  readonly selectedCenter = signal<string>('Earth');
   readonly isHeliocentric = signal<boolean>(false);
   readonly showOrbits = signal<boolean>(false);
   readonly showTrails = signal<boolean>(true);
@@ -124,23 +129,28 @@ export class SolarSystemService {
     }
   }
 
+  setCurrentDate(d: Date) {
+    const startMs = this.startDate().getTime();
+    const endMs = this.endDate().getTime();
+    const clampedMs = Math.min(Math.max(d.getTime(), startMs), endMs);
+    this.currentDate.set(new Date(clampedMs));
+  }
+
   setDaysElapsed(days: number) {
     const startMs = this.startDate().getTime();
     const targetMs = startMs + (days * MS_PER_DAY);
     const endMs = this.endDate().getTime();
 
-    let newMs = targetMs;
-    if (newMs < startMs) newMs = startMs;
-    if (newMs > endMs) newMs = endMs;
-
-    this.currentDate.set(new Date(newMs));
+    const clampedMs = Math.min(Math.max(targetMs, startMs), endMs);
+    this.currentDate.set(new Date(clampedMs));
   }
 
   tick(deltaMs: number) {
-    if (!this.isPlaying()) return;
+    if (!this.isPlaying() || deltaMs <= 0) return;
 
+    const clampedDelta = Math.min(deltaMs, 100);
     const daysPerMs = (this.DAYS_PER_YEAR / this.REALTIME_MS_PER_YEAR) * this.simulationSpeed();
-    const simMsToAdd = deltaMs * daysPerMs * MS_PER_DAY;
+    const simMsToAdd = clampedDelta * daysPerMs * MS_PER_DAY;
 
     const nextTime = this.currentDate().getTime() + simMsToAdd;
     const endTime = this.endDate().getTime();

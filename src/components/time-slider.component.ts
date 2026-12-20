@@ -17,7 +17,10 @@ export class TimeSliderComponent {
 
   onTimeSliderChange(event: Event) {
     const input = event.target as HTMLInputElement;
-    this.solarService.setDaysElapsed(parseFloat(input.value));
+    const days = Number.parseFloat(input.value);
+    if (Number.isFinite(days)) {
+      this.solarService.setDaysElapsed(days);
+    }
   }
 
   onSliderHover(event: MouseEvent) {
@@ -35,8 +38,7 @@ export class TimeSliderComponent {
 
     const effectiveWidth = width - (padding * 2);
 
-    let percent = (x - padding) / effectiveWidth;
-    percent = Math.max(0, Math.min(1, percent));
+    const percent = Math.max(0, Math.min(1, (x - padding) / effectiveWidth));
 
     this.tooltipX.set(x);
 

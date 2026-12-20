@@ -1,6 +1,7 @@
 :host {
   display: flex;
   width: 100%;
+  min-width: 0;
   align-items: center;
 
   --thumb-size: 18px;
@@ -10,6 +11,7 @@
 
 .slider-track-container {
   width: 100%;
+  min-width: 0;
   position: relative;
   height: 30px;
   display: flex;
@@ -32,6 +34,7 @@
 .time-slider {
   appearance: none;
   width: 100%;
+  min-width: 0;
   margin: 0;
   height: 30px;
   background: transparent;
