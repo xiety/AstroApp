@@ -1,10 +1,8 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Service, signal, computed, inject } from '@angular/core';
 import { AstronomyService } from './astronomy.service';
 import { MS_PER_DAY } from '../types';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class SolarSystemService {
   readonly astronomyService = inject(AstronomyService);
 
@@ -15,37 +13,37 @@ export class SolarSystemService {
 
   private readonly INITIAL_START_DATE = new Date(Date.UTC(1970, 0, 1));
 
-  startDate = signal<Date>(this.INITIAL_START_DATE);
-  endDate = signal<Date>(new Date());
+  readonly startDate = signal<Date>(this.INITIAL_START_DATE);
+  readonly endDate = signal<Date>(new Date());
 
-  currentDate = signal<Date>(new Date(this.INITIAL_START_DATE.getTime()));
+  readonly currentDate = signal<Date>(new Date(this.INITIAL_START_DATE.getTime()));
 
-  selectedCenter = signal<string>('Sun');
-  isHeliocentric = signal<boolean>(false);
-  showOrbits = signal<boolean>(false);
-  showTrails = signal<boolean>(true);
-  showRetrograde = signal<boolean>(true);
-  showLabels = signal<boolean>(true);
-  showStars = signal<boolean>(true);
+  readonly selectedCenter = signal<string>('Sun');
+  readonly isHeliocentric = signal<boolean>(false);
+  readonly showOrbits = signal<boolean>(false);
+  readonly showTrails = signal<boolean>(true);
+  readonly showRetrograde = signal<boolean>(true);
+  readonly showLabels = signal<boolean>(true);
+  readonly showStars = signal<boolean>(true);
 
-  alignEcliptic = signal<boolean>(true);
+  readonly alignEcliptic = signal<boolean>(true);
 
-  isPlaying = signal<boolean>(false);
-  simulationSpeed = signal<number>(1);
+  readonly isPlaying = signal<boolean>(false);
+  readonly simulationSpeed = signal<number>(1);
 
-  totalDays = computed(() => {
+  readonly totalDays = computed(() => {
     const start = this.startDate().getTime();
     const end = this.endDate().getTime();
     return Math.floor((end - start) / MS_PER_DAY);
   });
 
-  daysElapsed = computed(() => {
+  readonly daysElapsed = computed(() => {
     const start = this.startDate().getTime();
     const current = this.currentDate().getTime();
     return (current - start) / MS_PER_DAY;
   });
 
-  focusIndex = computed(() => {
+  readonly focusIndex = computed(() => {
     const name = this.selectedCenter();
     const idx = this.astronomyService.bodies.findIndex(b => b.name === name);
     return idx === -1 ? 0 : idx;

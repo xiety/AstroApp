@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import * as d3 from 'd3';
 import { Star, StarLayer } from '../types';
 
@@ -7,9 +7,7 @@ interface CachedLayer {
   data: StarLayer;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class StarBackgroundRenderer {
   private readonly TILE_SIZE = 1024;
   private layersCache: CachedLayer[] = [];
@@ -38,7 +36,7 @@ export class StarBackgroundRenderer {
     this.updateTiles();
   }
 
-  resize(width: number, height: number) {
+  resize() {
     this.updateTiles();
   }
 
@@ -46,14 +44,11 @@ export class StarBackgroundRenderer {
     const dpr = window.devicePixelRatio || 1;
     const targetSize = this.TILE_SIZE * dpr;
 
-    let updated = false;
-
     this.layersCache.forEach(layer => {
       if (layer.canvas.width !== targetSize || layer.canvas.height !== targetSize) {
         layer.canvas.width = targetSize;
         layer.canvas.height = targetSize;
         this.renderLayerToCache(layer.canvas, layer.data.stars);
-        updated = true;
       }
     });
   }

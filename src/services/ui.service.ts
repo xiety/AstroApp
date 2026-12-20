@@ -1,10 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
 export type SidebarState = 'auto' | 'open' | 'closed';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class UiService {
   readonly sidebarState = signal<SidebarState>('auto');
 

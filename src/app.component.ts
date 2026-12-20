@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject } from '@angular/core';
 import { SolarSystemComponent } from './components/solar-system.component';
 import { SidebarComponent } from './components/sidebar.component';
 import { ControlsComponent } from './components/controls.component';
@@ -8,8 +8,7 @@ import { UiService } from './services/ui.service';
   selector: 'app-root',
   imports: [SolarSystemComponent, SidebarComponent, ControlsComponent],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './app.component.css',
   encapsulation: ViewEncapsulation.None
 })
 export class AppComponent {

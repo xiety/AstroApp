@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { SolarSystemService } from '../services/solar-system.service';
 import { MS_PER_DAY } from '../types';
@@ -7,14 +7,13 @@ import { MS_PER_DAY } from '../types';
   selector: 'app-time-slider',
   imports: [DatePipe],
   templateUrl: './time-slider.component.html',
-  styleUrls: ['./time-slider.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './time-slider.component.css'
 })
 export class TimeSliderComponent {
   readonly solarService = inject(SolarSystemService);
 
-  hoverDate = signal<Date | null>(null);
-  tooltipX = signal<number>(0);
+  readonly hoverDate = signal<Date | null>(null);
+  readonly tooltipX = signal<number>(0);
 
   onTimeSliderChange(event: Event) {
     const input = event.target as HTMLInputElement;

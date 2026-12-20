@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal, computed, ElementRef, viewChild, afterNextRender, inject, DestroyRef, effect } from '@angular/core';
+import { Component, signal, computed, ElementRef, viewChild, afterNextRender, inject, DestroyRef, effect } from '@angular/core';
 import * as d3 from 'd3';
 import { SolarSystemService } from '../services/solar-system.service';
 import { StarBackgroundRenderer } from '../renderers/star-background.renderer';
@@ -10,10 +10,8 @@ import { SolarSystemState } from '../types';
 
 @Component({
   selector: 'app-solar-system',
-  imports: [],
   templateUrl: './solar-system.component.html',
-  styleUrls: ['./solar-system.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './solar-system.component.css'
 })
 export class SolarSystemComponent {
   readonly solarService = inject(SolarSystemService);
@@ -25,14 +23,14 @@ export class SolarSystemComponent {
   private readonly planetRenderer = inject(PlanetRenderer);
   private readonly labelRenderer = inject(LabelRenderer);
 
-  canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('mainCanvas');
-  wrapperRef = viewChild.required<ElementRef<HTMLDivElement>>('canvasWrapper');
+  readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('mainCanvas');
+  readonly wrapperRef = viewChild.required<ElementRef<HTMLDivElement>>('canvasWrapper');
 
-  hoveredBody = signal<string | null>(null);
+  readonly hoveredBody = signal<string | null>(null);
 
-  zoom = signal<d3.ZoomTransform>(d3.zoomIdentity);
+  readonly zoom = signal<d3.ZoomTransform>(d3.zoomIdentity);
 
-  cursorStyle = computed(() => {
+  readonly cursorStyle = computed(() => {
     return this.hoveredBody() ? 'pointer' : 'default';
   });
 
@@ -40,7 +38,7 @@ export class SolarSystemComponent {
   private d3Selection: d3.Selection<HTMLDivElement, unknown, null, undefined> | null = null;
 
   private animationFrameId: number | null = null;
-  private lastTime: number = 0;
+  private lastTime = 0;
 
   constructor() {
     afterNextRender(() => {
@@ -104,9 +102,10 @@ export class SolarSystemComponent {
     }
   }
 
-  onCanvasClick(event: MouseEvent) {
-    if (this.hoveredBody()) {
-      this.solarService.setCenter(this.hoveredBody()!);
+  onCanvasClick() {
+    const hovered = this.hoveredBody();
+    if (hovered) {
+      this.solarService.setCenter(hovered);
     }
   }
 
@@ -166,7 +165,7 @@ export class SolarSystemComponent {
       canvas.height = targetH;
     }
 
-    this.starRenderer.resize(targetW, targetH);
+    this.starRenderer.resize();
     this.resetZoom(width, height);
 
     this.draw();

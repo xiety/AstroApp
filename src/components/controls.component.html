@@ -27,20 +27,17 @@
 
   <div class="dates-row">
     <app-date-input class="timeline-date-input start-input" [date]="solarService.startDate()"
-      (dateChange)="onStartDateChange($event)">
-    </app-date-input>
+      (dateChange)="onStartDateChange($event)" />
 
     <div class="current-date-group">
       <app-date-input class="timeline-date-input current-input" [date]="solarService.currentDate()"
-        (dateChange)="onCurrentDateChange($event)">
-      </app-date-input>
+        (dateChange)="onCurrentDateChange($event)" />
     </div>
 
     <app-date-input class="timeline-date-input end-input" [date]="solarService.endDate()"
-      (dateChange)="onEndDateChange($event)">
-    </app-date-input>
+      (dateChange)="onEndDateChange($event)" />
   </div>
 
-  <app-time-slider></app-time-slider>
+  <app-time-slider />
 
 </div>

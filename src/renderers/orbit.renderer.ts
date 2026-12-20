@@ -1,10 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import * as d3 from 'd3';
 import { OrbitViz, RENDER_COLORS } from '../types';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class OrbitRenderer {
   draw(ctx: CanvasRenderingContext2D, orbits: OrbitViz[], zoom: d3.ZoomTransform) {
     const inverseScale = 1 / zoom.k;

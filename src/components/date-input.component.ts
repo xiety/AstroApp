@@ -1,17 +1,15 @@
 import { Component, input, output, signal, effect } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-date-input',
-  imports: [FormsModule],
   templateUrl: './date-input.component.html',
-  styleUrls: ['./date-input.component.css']
+  styleUrl: './date-input.component.css'
 })
 export class DateInputComponent {
-  date = input.required<Date>();
-  dateChange = output<Date>();
+  readonly date = input.required<Date>();
+  readonly dateChange = output<Date>();
 
-  displayValue = signal('');
+  readonly displayValue = signal('');
 
   private isEditing = false;
 
@@ -24,9 +22,10 @@ export class DateInputComponent {
     });
   }
 
-  onInput(val: string) {
+  onInput(event: Event) {
     this.isEditing = true;
-    this.displayValue.set(val);
+    const inputEl = event.target as HTMLInputElement;
+    this.displayValue.set(inputEl.value);
   }
 
   onBlur() {

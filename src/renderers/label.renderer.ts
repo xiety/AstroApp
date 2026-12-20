@@ -1,10 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import * as d3 from 'd3';
 import { PlanetViz, RENDER_COLORS } from '../types';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class LabelRenderer {
   draw(
     ctx: CanvasRenderingContext2D,

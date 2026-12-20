@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import * as Astronomy from 'astronomy-engine';
 import { BodyDef, PlanetViz, OrbitViz, SolarSystemState, MS_PER_DAY } from '../types';
 
@@ -19,9 +19,7 @@ interface SimulationSnapshot {
   rawVectors: Vector3[];
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class AstronomyService {
 
   private readonly OBLIQUITY_RAD = 23.43928 * Math.PI / 180;
